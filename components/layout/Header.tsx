@@ -50,7 +50,10 @@ export function Header({ showCTA = false }: HeaderProps) {
                   </div>
                 )}
                 <button
-                  onClick={() => signOut({ callbackUrl: '/' })}
+                  onClick={() => {
+                    if (typeof pendo !== 'undefined') pendo.clearSession();
+                    signOut({ callbackUrl: '/' });
+                  }}
                   className="text-sm text-ink-faint hover:text-rust transition-colors"
                 >
                   Sign out
