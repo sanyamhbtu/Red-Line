@@ -131,6 +131,13 @@ export default function NewSessionPage() {
       });
       if (!res.ok) throw new Error('failed');
       const project: Project = await res.json();
+      if (typeof pendo !== 'undefined') {
+        pendo.track('project_created', {
+          projectId: project.id,
+          hasDescription: false,
+          source: 'session_setup',
+        });
+      }
       setProjects((list) => [project, ...list]);
       setProjectId(project.id);
       setNewProjectName('');
@@ -252,6 +259,20 @@ export default function NewSessionPage() {
       });
       if (!res.ok) throw new Error('Failed');
       const data = await res.json();
+      if (typeof pendo !== 'undefined') {
+        pendo.track('session_created', {
+          sessionId: data.id,
+          projectId,
+          designType,
+          fidelity,
+          assetCount: assets.length,
+          imageCount: assets.filter((a) => a.kind === 'image').length,
+          pdfCount: assets.filter((a) => a.kind === 'pdf').length,
+          figmaCount: assets.filter((a) => a.kind === 'figma').length,
+          reviewerCount: reviewers.length,
+          hasDoNotCritique: Boolean(doNotCritique.trim()),
+        });
+      }
       setCreated({ id: data.id, reviewerUrl: data.reviewerUrl });
     } catch {
       setTopError('Something went wrong creating your session. Please try again.');
