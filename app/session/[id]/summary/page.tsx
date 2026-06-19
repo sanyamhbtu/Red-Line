@@ -37,6 +37,9 @@ export default function SummaryPage() {
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // Mirror of the latest status so the poll can decide whether to keep fetching
+  // without reading it from inside a setState updater (a React anti-pattern).
+  const statusRef = useRef<string | null>(null);
 
   async function load() {
     try {
@@ -44,6 +47,7 @@ export default function SummaryPage() {
       if (!res.ok) throw new Error('nf');
       const data: Session = await res.json();
       setSession(data);
+      statusRef.current = data.status;
       if (data.status !== 'open' && pollRef.current) {
         clearInterval(pollRef.current);
         pollRef.current = null;
@@ -66,10 +70,8 @@ export default function SummaryPage() {
     if (authStatus !== 'authenticated') return;
     load();
     pollRef.current = setInterval(() => {
-      setSession((s) => {
-        if (s && s.status === 'open') load();
-        return s;
-      });
+      // Only keep polling while the session is still open for feedback.
+      if (statusRef.current === 'open' || statusRef.current === null) load();
     }, 5000);
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
