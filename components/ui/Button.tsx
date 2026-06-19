@@ -26,8 +26,10 @@ export function Button({
   };
 
   const variants = {
-    primary: 'bg-rust text-white hover:bg-[#9B4A28] active:scale-[0.98]',
-    secondary: 'bg-transparent border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white active:scale-[0.98]',
+    primary:
+      'bg-rust text-white shadow-[0_2px_0_#9B4A28] hover:bg-[#9B4A28] hover:-translate-y-0.5 hover:shadow-[0_8px_18px_-6px_rgba(184,92,56,0.6)] active:translate-y-0 active:scale-[0.98]',
+    secondary:
+      'bg-transparent border-[1.5px] border-ink text-ink hover:bg-ink hover:text-white hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.98]',
     ghost: 'bg-transparent text-ink hover:text-rust hover:underline',
   };
 

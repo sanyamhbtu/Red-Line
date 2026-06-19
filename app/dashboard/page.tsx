@@ -95,7 +95,7 @@ export default async function DashboardPage() {
             {projectsWithSessions.map(({ project, sessions }) => (
               <section
                 key={project.id}
-                className="paper-card overflow-hidden"
+                className="paper-card lift overflow-hidden"
                 style={{ borderLeft: `4px solid ${project.color || 'var(--rust)'}` }}
               >
                 <div className="flex flex-wrap items-start justify-between gap-3 p-6 pb-4">

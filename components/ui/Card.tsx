@@ -9,7 +9,7 @@ interface CardProps {
 export function Card({ children, className = '', onClick }: CardProps) {
   return (
     <div
-      className={`paper-card p-5 ${onClick ? 'cursor-pointer hover:shadow-md transition-shadow' : ''} ${className}`}
+      className={`paper-card p-5 ${onClick ? 'lift cursor-pointer' : ''} ${className}`}
       onClick={onClick}
     >
       {children}

@@ -1,5 +1,6 @@
 import OpenAI from 'openai';
 import { VaguenessResult, SummaryReport, FeedbackEntry, DesignAsset } from './types';
+import { getQuestionsForRole } from './critiqueQuestions';
 
 // Groq's API is OpenAI-compatible — we just point the OpenAI SDK at it.
 // (Groq = groq.com, free tier, keys start with "gsk_". Not to be confused
@@ -92,13 +93,15 @@ export async function generateSummary(
   feedback: FeedbackEntry[]
 ): Promise<SummaryReport> {
   const feedbackText = feedback
-    .map((f, i) => `
+    .map((f, i) => {
+      // Label each answer with the question that reviewer's role was actually
+      // asked, so the model reads role-appropriate feedback in context.
+      const qs = getQuestionsForRole(f.reviewerRole);
+      const answers = qs.map((q) => `${q.tag}: ${(f[q.key] ?? '').toString()}`).join('\n');
+      return `
 --- Reviewer ${i + 1} (${f.reviewerRole}, priority: ${f.priorityRating}/3) ---
-First impression: ${f.firstImpression}
-What's working: ${f.workingWell}
-Potential confusion: ${f.potentialConfusion}
-User feeling: ${f.userFeelingSection}
-Suggestion: ${f.suggestionIfDesigner}`)
+${answers}`;
+    })
     .join('\n');
 
   const prompt = `You are analyzing the results of a structured design critique session.

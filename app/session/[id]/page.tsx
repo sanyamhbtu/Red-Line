@@ -11,6 +11,7 @@ import { Textarea } from '@/components/ui/Textarea';
 import { InfoTip } from '@/components/ui/InfoTip';
 import { AssetViewer } from '@/components/AssetViewer';
 import { Session, VaguenessIssue } from '@/lib/types';
+import { getQuestionsForRole } from '@/lib/critiqueQuestions';
 
 const ROLES = ['Product Manager', 'Developer', 'Stakeholder', 'Designer', 'Executive', 'Other'];
 
@@ -64,6 +65,17 @@ export default function ReviewerPage() {
   }, [id]);
 
   const issueFor = (field: string) => issues.find((i) => i.field === field)?.message;
+
+  // The five questions shown depend on the reviewer's selected role; each maps
+  // to a fixed data slot so the DB / AI summary are unaffected.
+  const questions = getQuestionsForRole(role);
+  const fieldState: Record<string, [string, (v: string) => void]> = {
+    firstImpression: [firstImpression, setFirstImpression],
+    workingWell: [workingWell, setWorkingWell],
+    potentialConfusion: [potentialConfusion, setPotentialConfusion],
+    userFeelingSection: [userFeelingSection, setUserFeelingSection],
+    suggestionIfDesigner: [suggestionIfDesigner, setSuggestionIfDesigner],
+  };
 
   async function handleSubmit(opts: { recheck?: boolean } = {}) {
     setError('');
@@ -270,75 +282,36 @@ export default function ReviewerPage() {
             onSubmit={(e) => e.preventDefault()}
             className="mt-8"
           >
-            <h2 className="font-display text-[28px] font-semibold text-ink">Your Critique</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-[28px] font-semibold text-ink">Your Critique</h2>
+              <Badge variant="info">{role} lens</Badge>
+            </div>
             <p className="text-sm text-ink-muted mt-1">
-              Your feedback is anonymous until the designer chooses to reveal names. Take your time and be specific.
+              These five questions are tailored to your role as a {role.toLowerCase()}. Your feedback is
+              anonymous until the designer chooses to reveal names — take your time and be specific.
             </p>
 
             <div className="space-y-5 mt-6">
-              {/* Q1 */}
-              <div id="q-firstImpression" className="paper-card p-5">
-                <Textarea
-                  label="What did you notice first when you looked at this design?"
-                  info="Name what your eye landed on first — a button, a heading, an image. Don't judge it yet, just name it. This reveals the design's real visual hierarchy."
-                  hint="(Observation only — not whether you liked it, just what your eye went to first)"
-                  rows={3}
-                  value={firstImpression}
-                  onChange={(e) => setFirstImpression(e.target.value)}
-                />
-                {issueFor('firstImpression') && <div className="redline-warning">{issueFor('firstImpression')}</div>}
-              </div>
-
-              {/* Q2 */}
-              <div id="q-workingWell" className="paper-card p-5">
-                <Textarea
-                  label="What is working well, and why does it work?"
-                  info="Name a specific element and explain why it helps the goal. 'The progress bar reduces checkout anxiety' is useful; 'looks clean' is not."
-                  hint="(Be specific — name the element and explain why it serves the goal)"
-                  rows={4}
-                  value={workingWell}
-                  onChange={(e) => setWorkingWell(e.target.value)}
-                />
-                {issueFor('workingWell') && <div className="redline-warning">{issueFor('workingWell')}</div>}
-              </div>
-
-              {/* Q3 */}
-              <div id="q-potentialConfusion" className="paper-card p-5">
-                <Textarea
-                  label="Is there anything that might confuse a user? Where might they get stuck?"
-                  info="Picture a real user who's less familiar than you. Point to the exact spot they'd hesitate and say why — e.g. 'the Continue button sits below the fold on mobile'."
-                  hint="(Think of a real user, not yourself — someone less familiar with the product)"
-                  rows={4}
-                  value={potentialConfusion}
-                  onChange={(e) => setPotentialConfusion(e.target.value)}
-                />
-                {issueFor('potentialConfusion') && <div className="redline-warning">{issueFor('potentialConfusion')}</div>}
-              </div>
-
-              {/* Q4 */}
-              <div id="q-userFeelingSection" className="paper-card p-5">
-                <Textarea
-                  label="Pick one section or moment in the design. How might a user feel when they arrive there?"
-                  info="Choose one screen or moment and describe the emotion it creates — confident, lost, rushed, reassured? This connects the visuals to the actual experience."
-                  rows={3}
-                  value={userFeelingSection}
-                  onChange={(e) => setUserFeelingSection(e.target.value)}
-                />
-                {issueFor('userFeelingSection') && <div className="redline-warning">{issueFor('userFeelingSection')}</div>}
-              </div>
-
-              {/* Q5 */}
-              <div id="q-suggestionIfDesigner" className="paper-card p-5">
-                <Textarea
-                  label="If you were the designer, what is one thing you would try? Why?"
-                  info="Frame it as an experiment: 'I'd try X because Y'. This gives the designer a concrete next step instead of just naming a problem."
-                  hint={'(Frame it as an experiment: "I would try X because Y")'}
-                  rows={4}
-                  value={suggestionIfDesigner}
-                  onChange={(e) => setSuggestionIfDesigner(e.target.value)}
-                />
-                {issueFor('suggestionIfDesigner') && <div className="redline-warning">{issueFor('suggestionIfDesigner')}</div>}
-              </div>
+              {/* Questions are tailored to the reviewer's selected role. */}
+              {questions.map((q, i) => {
+                const [value, setValue] = fieldState[q.key];
+                return (
+                  <div id={`q-${q.key}`} key={q.key} className="paper-card p-5">
+                    <p className="label-text mb-2">
+                      {String(i + 1).padStart(2, '0')} / {questions.length} · {q.tag}
+                    </p>
+                    <Textarea
+                      label={q.label}
+                      info={q.info}
+                      hint={q.hint}
+                      rows={q.rows}
+                      value={value}
+                      onChange={(e) => setValue(e.target.value)}
+                    />
+                    {issueFor(q.key) && <div className="redline-warning">{issueFor(q.key)}</div>}
+                  </div>
+                );
+              })}
 
               {/* Priority */}
               <div className="paper-card p-5">
