@@ -14,6 +14,12 @@ function LoginCard() {
 
   function go(provider: 'github' | 'google') {
     setPending(provider);
+    if (typeof pendo !== 'undefined') {
+      pendo.track('user_signed_in', {
+        provider,
+        callbackUrl,
+      });
+    }
     signIn(provider, { callbackUrl });
   }
 

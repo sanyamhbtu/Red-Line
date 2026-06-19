@@ -95,6 +95,15 @@ export default function SummaryPage() {
         const d = await res.json();
         throw new Error(d.error || 'Failed');
       }
+      if (typeof pendo !== 'undefined') {
+        pendo.track('summary_report_generated', {
+          sessionId: id,
+          feedbackCount: session?.feedback?.length ?? 0,
+          designType: session?.designType ?? '',
+          fidelity: session?.fidelity ?? '',
+          reviewerCount: session?.reviewers?.length ?? 0,
+        });
+      }
       await load();
     } catch (e: any) {
       setError(e.message === 'No feedback to summarize' ? 'No feedback yet — wait for reviewers to submit.' : 'Failed to generate the report. Please try again.');
@@ -112,6 +121,15 @@ export default function SummaryPage() {
       if (!res.ok) {
         const d = await res.json();
         throw new Error(d.error || 'Failed');
+      }
+      if (typeof pendo !== 'undefined') {
+        pendo.track('ai_critique_generated', {
+          sessionId: id,
+          imageCount: session?.assets?.filter((a) => a.kind === 'image').length ?? 0,
+          designType: session?.designType ?? '',
+          fidelity: session?.fidelity ?? '',
+          totalAssetCount: session?.assets?.length ?? 0,
+        });
       }
       await load();
     } catch (e: any) {

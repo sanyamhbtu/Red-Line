@@ -26,6 +26,14 @@ export function NewProjectButton() {
         body: JSON.stringify({ name, description }),
       });
       if (!res.ok) throw new Error('failed');
+      const data = await res.json();
+      if (typeof pendo !== 'undefined') {
+        pendo.track('project_created', {
+          projectId: data.id,
+          hasDescription: Boolean(description.trim()),
+          source: 'dashboard',
+        });
+      }
       setName('');
       setDescription('');
       setOpen(false);

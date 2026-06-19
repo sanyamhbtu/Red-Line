@@ -99,6 +99,13 @@ export default function ReviewerPage() {
         const result = await res.json();
         setChecking(false);
         if (!result.valid && result.issues?.length) {
+          if (typeof pendo !== 'undefined') {
+            pendo.track('feedback_vagueness_detected', {
+              sessionId: id,
+              issueCount: result.issues.length,
+              flaggedFields: result.issues.map((i: VaguenessIssue) => i.field).join(','),
+            });
+          }
           setIssues(result.issues);
           setCheckedOnce(true); // from now on, the primary button just submits
           const firstField = result.issues[0].field;
@@ -131,6 +138,15 @@ export default function ReviewerPage() {
       if (!res.ok) {
         const d = await res.json();
         throw new Error(d.error || 'Failed');
+      }
+      if (typeof pendo !== 'undefined') {
+        pendo.track('feedback_submitted', {
+          sessionId: id,
+          reviewerRole: role,
+          priorityRating,
+          vaguenessFlagged: wasFlagged,
+          checkedOnce,
+        });
       }
       setSubmitted(true);
     } catch (e: any) {
